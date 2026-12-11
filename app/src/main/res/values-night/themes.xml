@@ -1,0 +1,4 @@
+<resources>
+    <!-- The Pouch-style theme is light-only; night mode keeps the light base. -->
+    <style name="Base.Theme.NoteKeeper" parent="Theme.Material3.Light.NoActionBar" />
+</resources>

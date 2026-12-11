@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top-Up: wallet with a plus badge. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M5.3,6.6H18.1A2.9,2.9 0,0 1,21 9.5V17.3A2.9,2.9 0,0 1,18.1 20.2H5.3A2.9,2.9 0,0 1,2.4 17.3V9.5A2.9,2.9 0,0 1,5.3 6.6Z"
+        android:strokeWidth="1.7"
+        android:strokeColor="@color/brand_primary"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M21,11.1H15.6A2,2 0,0 0,15.6 15.1H21"
+        android:strokeWidth="1.7"
+        android:strokeColor="@color/brand_primary"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M14.2,6.1a3.9,3.9 0,1 0,7.8 0a3.9,3.9 0,1 0,-7.8 0Z"
+        android:strokeWidth="1.7"
+        android:strokeColor="@color/brand_primary" />
+    <path
+        android:pathData="M18.1,4.3V7.9M16.3,6.1H19.9"
+        android:strokeWidth="1.5"
+        android:strokeColor="@color/brand_primary"
+        android:strokeLineCap="round" />
+</vector>

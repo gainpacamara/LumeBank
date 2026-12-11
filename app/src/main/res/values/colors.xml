@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Pouch-style palette (templateUX): warm cream, ink black, orange lead, playful accents -->
+    <color name="brand_primary">#F25C05</color>
+    <color name="brand_primary_soft">#FFE6D5</color>
+    <color name="brand_navy">#141414</color>
+    <color name="brand_muted">#6E6A63</color>
+    <color name="brand_bg">#F3EEE6</color>
+    <color name="brand_surface">#FBF8F3</color>
+    <color name="brand_border">#E4DCCF</color>
+    <color name="brand_blue">#3366FF</color>
+    <color name="brand_yellow">#FFD43B</color>
+    <color name="brand_purple">#A78BFA</color>
+    <color name="brand_success">#14A06B</color>
+    <color name="brand_success_soft">#DFF5EA</color>
+    <color name="brand_error">#DC2626</color>
+    <color name="brand_on_primary_muted">#FFE0CC</color>
+    <color name="brand_white_15">#26FFFFFF</color>
+    <color name="brand_white_25">#40FFFFFF</color>
+    <color name="brand_scrim">#E6FFFFFF</color>
+
+    <!-- Spending categories -->
+    <color name="cat_food">#F25C05</color>
+    <color name="cat_bills">#3366FF</color>
+    <color name="cat_shopping">#FFD43B</color>
+    <color name="cat_transport">#A78BFA</color>
+    <color name="cat_transfer">#141414</color>
+    <color name="cat_savings">#14A06B</color>
+</resources>

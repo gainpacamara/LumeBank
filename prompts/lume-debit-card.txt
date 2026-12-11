@@ -1,0 +1,12 @@
+Flat, front-facing product render of a portrait-orientation (vertical) Visa debit card for a Malaysian digital bank named "Lume Bank", for use as an app card visual.
+
+Canvas: the card alone, perfectly straight and centred, filling about 85% of the canvas height, standard bank-card proportions (85.6 x 54 mm, turned vertical) with softly rounded corners, on a plain flat pure white (#FFFFFF) background with no shadow.
+
+Material: soft pearl-white with a gentle pearlescent sheen that shifts to warm peach (#FBD5C2) and a faint lilac toward the lower edge, smooth satin surface.
+
+Layout, minimal and spacious:
+- The wordmark "Lume Bank" in a clean geometric sans-serif, dark grey, rotated 90 degrees counter-clockwise so it reads bottom-to-top along the upper-left edge.
+- Top right: a gold EMV chip, and below it the "VISA" wordmark in white with a thin grey outline, rotated 90 degrees to read bottom-to-top, with a small "DEBIT" label beside it.
+- Centre: a large, thin-line four-point sparkle star in vivid orange (#F25C05) with a soft orange glow, like a small sun.
+
+Visible text is exactly "Lume Bank", "VISA" and "DEBIT". No card number, no name, no additional text or logos. Crisp, premium, realistic material, sharp focus throughout.

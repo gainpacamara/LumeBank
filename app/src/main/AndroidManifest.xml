@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Lab 7: live exchange rates are fetched from the internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lab 8: connectivity monitoring, notifications, exact alarms, persisted jobs -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NoteKeeper">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.auth.CreateAccountActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.auth.SignInActivity"
+            android:exported="false" />
+
+        <!-- Facebook Login. Values come from local.properties (facebook.appId, facebook.clientToken). -->
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <!-- Only sign-in is used: no automatic app-event logging or advertiser id collection. -->
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="false" />
+
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${facebookScheme}" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ui.MainAppActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.services.SmartServicesActivity"
+            android:exported="false" />
+
+        <!-- Lab 7: background countdown that hides card details -->
+        <service
+            android:name=".services.CardTimerService"
+            android:exported="false" />
+
+        <!-- Lab 8: AlarmManager target for bill reminders -->
+        <receiver
+            android:name=".services.BillReminderReceiver"
+            android:exported="false" />
+
+        <!-- Lab 8: JobScheduler statement sync -->
+        <service
+            android:name=".services.StatementSyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+    </application>
+
+</manifest>

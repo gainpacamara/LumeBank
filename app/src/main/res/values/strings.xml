@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">Lume Bank</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_ai">Solis AI</string>
+    <string name="nav_card">Card</string>
+    <string name="nav_insights">Insights</string>
+    <string name="cd_toggle_balance">Show or hide balance</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_send">Send message</string>
+    <string name="cd_add_photo">Add profile photo</string>
+    <string name="cd_flip_card">Flip card</string>
+</resources>

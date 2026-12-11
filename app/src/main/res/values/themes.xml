@@ -1,0 +1,64 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Base.Theme.NoteKeeper" parent="Theme.Material3.Light.NoActionBar" />
+
+    <!-- All brand attributes live here so they apply in both day and night configurations. -->
+    <style name="Theme.NoteKeeper" parent="Base.Theme.NoteKeeper">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/brand_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/brand_primary</item>
+        <item name="colorSecondary">@color/brand_blue</item>
+        <item name="colorSecondaryContainer">@color/brand_primary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/brand_primary</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/brand_navy</item>
+        <item name="colorOnSurfaceVariant">@color/brand_muted</item>
+        <item name="colorSurfaceContainerLow">@color/brand_surface</item>
+        <item name="colorSurfaceVariant">@color/brand_bg</item>
+        <item name="colorSurfaceContainer">@color/white</item>
+        <item name="colorOutline">@color/brand_border</item>
+        <item name="colorOutlineVariant">@color/brand_border</item>
+        <item name="colorError">@color/brand_error</item>
+        <item name="android:colorBackground">@color/brand_bg</item>
+        <item name="android:windowBackground">@color/brand_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="textInputStyle">@style/Blu.TextInput</item>
+        <item name="bottomSheetDialogTheme">@style/Blu.BottomSheetDialog</item>
+        <item name="materialButtonStyle">@style/Blu.Button.Primary</item>
+        <item name="materialSwitchStyle">@style/Blu.Switch</item>
+        <!-- Flat surfaces: no Material 3 elevation tint on white sheets, chips or the nav bar. -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTheme">@style/Blu.AlertDialog</item>
+        <!-- Launch splash (Android 12+): the Lume "L" mark on an orange disc over cream. -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31">@color/brand_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="31">@drawable/ic_launcher_foreground</item>
+        <item name="android:windowSplashScreenIconBackgroundColor" tools:targetApi="31">@color/brand_primary</item>
+    </style>
+
+    <style name="Blu.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/white</item>
+        <item name="colorSurface">@color/white</item>
+    </style>
+
+    <!-- Bottom sheets: white, 24dp top corners -->
+    <style name="Blu.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Blu.BottomSheet</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Blu.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/white</item>
+        <item name="shapeAppearance">@style/Blu.Shape.Sheet</item>
+    </style>
+
+    <style name="Blu.Shape.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+</resources>

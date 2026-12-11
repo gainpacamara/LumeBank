@@ -1,0 +1,13 @@
+Flat, front-facing product render of a portrait-orientation (vertical) Visa card for a Malaysian digital bank named "BluBank AI", for use as an app card visual. It is the companion to a pearl-white debit card in the same minimal style.
+
+Canvas: the card alone, perfectly straight and centred, filling about 85% of the canvas height, standard bank-card proportions (85.6 x 54 mm, turned vertical) with softly rounded corners, on a plain flat pure white (#FFFFFF) background with no shadow.
+
+Material: solid bold vivid orange (#F25C05) with a very soft lighter orange (#F68D50) glow toward the lower-left corner, smooth matte satin surface.
+
+Layout, minimal and spacious:
+- The wordmark "BluBank AI" in a clean geometric sans-serif, white, rotated 90 degrees counter-clockwise so it reads bottom-to-top along the upper-left edge.
+- Top right: the "VISA" wordmark in white, rotated 90 degrees to read bottom-to-top, with a small white "PAYLATER" label beside it, rotated the same way.
+- Lower half: a very large, bold, geometric white letter "B" monogram with a small four-point sparkle star tucked against its upper right, filling roughly the lower 40% of the card, slightly cropped by the right edge of the card.
+- No chip on this card.
+
+Visible text is exactly "BluBank AI", "VISA", "PAYLATER" and the "B" monogram. No card number, no name, no additional text or logos. Crisp, premium, realistic material, sharp focus throughout.

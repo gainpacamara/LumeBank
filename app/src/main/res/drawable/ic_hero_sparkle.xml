@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Welcome hero: outlined four-point sparkle with an orange gradient stroke. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M50,2C53,32 68,47 98,50C68,53 53,68 50,98C47,68 32,53 2,50C32,47 47,32 50,2Z"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="100"
+                android:endY="100"
+                android:startX="0"
+                android:startY="0"
+                android:type="linear">
+                <item android:color="#FFFFB27A" android:offset="0" />
+                <item android:color="#FFF25C05" android:offset="0.55" />
+                <item android:color="#FFC74300" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#33F25C05"
+        android:pathData="M50,30C51.2,42 58,48.8 70,50C58,51.2 51.2,58 50,70C48.8,58 42,51.2 30,50C42,48.8 48.8,42 50,30Z" />
+</vector>
