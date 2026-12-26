@@ -106,7 +106,7 @@ class ActionSheets(private val context: Context, private val vm: BankViewModel) 
     fun addToPocket(pocket: Pocket) = open(
         FormSpec(
             title = "Add to ${pocket.name}",
-            subtitle = "${Money.format(pocket.savedSen)} of ${Money.formatWhole(pocket.targetSen)} saved · ${pocket.goal}",
+            subtitle = "${Money.format(pocket.savedSen)} of ${Money.formatWhole(pocket.targetSen)} saved" + if (pocket.goal.isEmpty()) "" else " · ${pocket.goal}",
             submitLabel = "Add to pocket",
             quickAmounts = listOf(5_000, 10_000, 20_000),
             submit = { _, _, _, amount -> vm.addToPocket(pocket.id, amount) },

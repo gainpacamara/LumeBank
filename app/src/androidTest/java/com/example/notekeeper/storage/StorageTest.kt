@@ -9,10 +9,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.notekeeper.data.CardMode
 import com.example.notekeeper.data.Category
 import com.example.notekeeper.data.ChatMessage
+import com.example.notekeeper.data.Currency
+import com.example.notekeeper.data.ExchangeRate
+import com.example.notekeeper.data.Pocket
+import com.example.notekeeper.data.RateSheet
 import com.example.notekeeper.data.Transaction
 import com.example.notekeeper.data.TxResult
 import com.example.notekeeper.data.User
 import com.example.notekeeper.data.db.BankDbHelper
+import com.example.notekeeper.data.db.PocketRepository
+import com.example.notekeeper.data.db.RatesDao
 import com.example.notekeeper.data.db.RegisterResult
 import com.example.notekeeper.data.db.ResetResult
 import com.example.notekeeper.data.db.SocialResult
@@ -208,7 +214,8 @@ class StorageTest {
         waitUntil { vm.userName.value == "Test User" }
         main.runOnMainSync {
             vm.topUp("Maybank2u", 5_000)
-            assertTrue(vm.addToPocket("travel", 2_000) is TxResult.Success)
+            vm.createPocket("Travel Pocket", "Tokyo", 800_000)
+            assertTrue(vm.addToPocket(vm.pockets.value!!.single().id, 2_000) is TxResult.Success)
         }
         waitUntil { users.findById(user.id)!!.balanceSen == 3_000L }
 
@@ -219,7 +226,7 @@ class StorageTest {
             reopened.loadUser(user.id) { throw AssertionError("user should exist") }
         }
         waitUntil { reopened.userName.value == "Test User" }
-        assertEquals(2_000L, reopened.pockets.value!!.first { it.id == "travel" }.savedSen)
+        assertEquals(2_000L, reopened.pockets.value!!.single { it.name == "Travel Pocket" }.savedSen)
         assertEquals(3_000L, reopened.balance.value)
     }
 
@@ -248,7 +255,70 @@ class StorageTest {
             assertTrue(c.moveToFirst())
             assertEquals(85_000L, c.getLong(0))
         }
+        // Version 3 gives the old account the three pockets it already had, now as rows.
+        db.rawQuery("SELECT id FROM pockets WHERE user_id = 7 ORDER BY created_at", null).use { c ->
+            assertEquals(listOf("travel", "emergency", "laptop"), buildList { while (c.moveToNext()) add(c.getString(0)) })
+        }
         db.close()
+    }
+
+    // endregion
+
+    // region Save Pockets
+
+    @Test
+    fun pocketsCanBeCreatedReadUpdatedAndDeleted() {
+        val pockets = PocketRepository(context)
+        val a = newUser()
+        val b = newUser()
+        assertTrue("a new account has no pockets", pockets.forUser(a.id).isEmpty())
+
+        val umrah = Pocket("p-1", "Umrah Fund", "2027", 0, 1_200_000)
+        pockets.create(a.id, umrah)
+        assertEquals(listOf(umrah), pockets.forUser(a.id))
+        assertTrue(pockets.forUser(b.id).isEmpty())
+
+        assertFalse("another user can't change it", pockets.update(b.id, umrah.copy(name = "Stolen")))
+        val renamed = umrah.copy(name = "Umrah 2028", targetSen = 1_500_000)
+        assertTrue(pockets.update(a.id, renamed))
+        assertEquals(listOf(renamed), pockets.forUser(a.id))
+
+        pockets.delete(a.id, "p-1", refund = null)
+        assertTrue(pockets.forUser(a.id).isEmpty())
+    }
+
+    @Test
+    fun deletingAPocketReturnsItsMoneyAndSurvivesRestart() {
+        val user = newUser()
+        val app = context as Application
+        val main = InstrumentationRegistry.getInstrumentation()
+        lateinit var vm: BankViewModel
+        main.runOnMainSync {
+            vm = BankViewModel(app)
+            vm.loadUser(user.id) { throw AssertionError("user should exist") }
+        }
+        waitUntil { vm.userName.value == "Test User" }
+        main.runOnMainSync {
+            vm.topUp("Maybank2u", 5_000)
+            vm.createPocket("Laptop", "", 450_000)
+            vm.addToPocket(vm.pockets.value!!.single().id, 2_000)
+        }
+        waitUntil { users.findById(user.id)!!.balanceSen == 3_000L }
+        main.runOnMainSync { vm.deletePocket(vm.pockets.value!!.single().id) }
+        assertEquals(5_000L, vm.balance.value)
+
+        waitUntil { users.findById(user.id)!!.balanceSen == 5_000L }
+        assertTrue(PocketRepository(context).forUser(user.id).isEmpty())
+        assertEquals("Returned from Laptop", txs.forUser(user.id).first().title)
+    }
+
+    @Test
+    fun exchangeRatesAreReplacedAndReadBack() {
+        val dao = RatesDao(context)
+        dao.save(RateSheet(listOf(ExchangeRate(Currency.JPY, 2.9), ExchangeRate(Currency.USD, 4.1)), 1_000))
+        val newer = RateSheet(listOf(ExchangeRate(Currency.USD, 4.2)), 2_000)
+        dao.save(newer)
+        assertEquals(newer, dao.load())
     }
 
     // endregion

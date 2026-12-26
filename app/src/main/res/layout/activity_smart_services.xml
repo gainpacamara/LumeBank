@@ -47,7 +47,7 @@
             android:layout_marginTop="2dp"
             android:text="Live rates, reminders and background sync" />
 
-        <!-- Lab 7: coroutine fetch -->
+        <!-- Week 12: rates from the REST API -->
         <TextView
             style="@style/Blu.Text.Section"
             android:layout_width="wrap_content"
@@ -90,15 +90,19 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tvResult"
-                    style="@style/Blu.Text.Body"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRates"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="monospace"
-                    android:lineSpacingExtra="4dp"
-                    android:text="USD  --\nSGD  --\nEUR  --\nGBP  --\nJPY  --" />
+                    android:layout_marginTop="6dp"
+                    android:nestedScrollingEnabled="false" />
+
+                <TextView
+                    style="@style/Blu.Text.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Rates by Exchange Rate API (open.er-api.com)" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnFetch"

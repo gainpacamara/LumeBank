@@ -22,6 +22,7 @@ import com.example.notekeeper.data.SpendingSummary
 import com.example.notekeeper.data.Transaction
 import com.example.notekeeper.data.TxResult
 import com.example.notekeeper.data.User
+import com.example.notekeeper.data.db.PocketRepository
 import com.example.notekeeper.data.db.TransactionRepository
 import com.example.notekeeper.data.db.UserRepository
 import com.example.notekeeper.data.prefs.AppPrefs
@@ -46,6 +47,7 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
 
     private val users = UserRepository(app)
     private val txRepo = TransactionRepository(app)
+    private val pocketRepo = PocketRepository(app)
     private val prefs = AppPrefs(app)
 
     /** The stored account this session belongs to, or -1 until [loadUser] finishes. */
@@ -70,7 +72,7 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
     private val _transactions = MutableLiveData<List<Transaction>>(emptyList())
     val transactions: LiveData<List<Transaction>> = _transactions
 
-    private val _pockets = MutableLiveData(MockData.pockets())
+    private val _pockets = MutableLiveData<List<Pocket>>(emptyList())
     val pockets: LiveData<List<Pocket>> = _pockets
 
     private val _card = MutableLiveData(MockData.card(""))
@@ -97,7 +99,7 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
         if (id == userId) return
         viewModelScope.launch {
             val loaded = withContext(Dispatchers.IO) {
-                users.findById(id)?.let { Triple(it, txRepo.forUser(id), txRepo.pocketTotals(id)) }
+                users.findById(id)?.let { Triple(it, txRepo.forUser(id), pocketRepo.forUser(id)) }
             }
             if (loaded == null) {
                 onMissing()
@@ -107,12 +109,12 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun applyUser(user: User, history: List<Transaction>, pocketTotals: Map<String, Long>) {
+    private fun applyUser(user: User, history: List<Transaction>, pockets: List<Pocket>) {
         userId = user.id
         _userEmail.value = user.email
         _balance.value = user.balanceSen
         _transactions.value = history
-        _pockets.value = MockData.pockets().map { it.copy(savedSen = pocketTotals[it.id] ?: 0L) }
+        _pockets.value = pockets
         setUserName(user.name)
         val base = cardState
         _card.value = base.copy(
@@ -173,7 +175,7 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
         val pocket = pocketList.firstOrNull { it.id == pocketId }
             ?: return TxResult.Failure("That pocket no longer exists.")
         val result = debit(
-            MockData.pocketMoveTitle(pocket.name), "Save Pocket · ${pocket.goal}", amountSen, Category.SAVINGS, "Internal transfer",
+            MockData.pocketMoveTitle(pocket.name), pocketSubtitle(pocket), amountSen, Category.SAVINGS, "Internal transfer",
             pocketId = pocket.id,
         )
         if (result is TxResult.Success) {
@@ -181,6 +183,40 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
         }
         return result
     }
+
+    /** The signed-in user's pockets, for the form's duplicate-name check. */
+    fun otherPockets(id: String?): List<Pocket> = pocketList.filter { it.id != id }
+
+    fun createPocket(name: String, goal: String, targetSen: Long) {
+        val pocket = Pocket("pocket-${System.nanoTime()}", name.trim(), goal.trim(), 0L, targetSen)
+        _pockets.value = pocketList + pocket
+        save("create pocket") { owner -> pocketRepo.create(owner, pocket) }
+    }
+
+    fun updatePocket(id: String, name: String, goal: String, targetSen: Long) {
+        val updated = pocketList.firstOrNull { it.id == id }
+            ?.copy(name = name.trim(), goal = goal.trim(), targetSen = targetSen) ?: return
+        _pockets.value = pocketList.map { if (it.id == id) updated else it }
+        save("update pocket") { owner -> pocketRepo.update(owner, updated) }
+    }
+
+    /** Deletes a pocket and returns what it held to the main balance. */
+    fun deletePocket(id: String) {
+        val pocket = pocketList.firstOrNull { it.id == id } ?: return
+        val refund = pocket.savedSen.takeIf { it > 0 }?.let {
+            newTransaction("Returned from ${pocket.name}", "Pocket deleted", it, Category.SAVINGS, "Internal transfer")
+                .copy(pocketId = id)
+        }
+        _pockets.value = otherPockets(id)
+        if (refund != null) {
+            _balance.value = balanceSen + refund.amountSen
+            _transactions.value = listOf(refund) + txList
+        }
+        save("delete pocket") { owner -> pocketRepo.delete(owner, id, refund) }
+    }
+
+    private fun pocketSubtitle(pocket: Pocket) =
+        if (pocket.goal.isEmpty()) "Save Pocket" else "Save Pocket · ${pocket.goal}"
 
     private fun debit(
         title: String,
@@ -215,11 +251,15 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
     /** Shows the transaction at once, then saves it (and its effect on the balance) to SQLite. */
     private fun record(tx: Transaction) {
         _transactions.value = listOf(tx) + txList
+        save("save transaction ${tx.reference}") { owner -> txRepo.record(owner, tx) }
+    }
+
+    /** Runs a database write for the signed-in user off the main thread. */
+    private fun save(what: String, write: (owner: Long) -> Unit) {
         val owner = userId
         if (owner == NO_USER) return
         viewModelScope.launch(Dispatchers.IO) {
-            runCatching { txRepo.record(owner, tx) }
-                .onFailure { Log.e(TAG, "Could not save transaction ${tx.reference}", it) }
+            runCatching { write(owner) }.onFailure { Log.e(TAG, "Could not $what", it) }
         }
     }
 
@@ -282,7 +322,9 @@ class BankViewModel(app: Application) : AndroidViewModel(app) {
 
             is AiIntent.MoveToPocket -> {
                 val pocket = findPocket(intent.pocketQuery)
-                if (pocket == null) {
+                if (pocketList.isEmpty()) {
+                    bot("You don't have a Save Pocket yet. Tap New pocket on Home to create one.")
+                } else if (pocket == null) {
                     bot("I couldn't match \"${intent.pocketQuery}\" to a pocket. Your pockets are ${pocketList.joinToString { it.name }}.")
                 } else {
                     bot("Moving money into ${pocket.name}. It's at ${pocket.progressPercent}% of its ${Money.formatWhole(pocket.targetSen)} goal.")

@@ -4,7 +4,6 @@ import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import com.example.notekeeper.R
 import com.example.notekeeper.data.Category
-import com.example.notekeeper.data.PocketIcon
 
 @get:DrawableRes
 val Category.iconRes: Int
@@ -29,12 +28,4 @@ val Category.colorRes: Int
         Category.TRANSFER -> R.color.cat_transfer
         Category.SAVINGS -> R.color.cat_savings
         Category.INCOME -> R.color.brand_primary
-    }
-
-@get:DrawableRes
-val PocketIcon.iconRes: Int
-    get() = when (this) {
-        PocketIcon.TRAVEL -> R.drawable.ic_flight
-        PocketIcon.SHIELD -> R.drawable.ic_shield
-        PocketIcon.LAPTOP -> R.drawable.ic_laptop
     }

@@ -14,6 +14,7 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 
 class PocketAdapter(
     private val onAdd: (Pocket) -> Unit,
+    private val onEdit: (Pocket) -> Unit,
 ) : ListAdapter<Pocket, PocketAdapter.Holder>(Diff) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
@@ -32,12 +33,13 @@ class PocketAdapter(
 
         fun bind(pocket: Pocket) {
             name.text = pocket.name
-            goal.text = pocket.goal
+            goal.text = pocket.goal.ifEmpty { "Tap to add a goal" }
             amount.text = Money.format(pocket.savedSen)
             target.text = if (pocket.progressPercent >= 100) "Goal reached" else "of ${Money.formatWhole(pocket.targetSen)}"
             progress.setProgressCompat(pocket.progressPercent.coerceIn(0, 100), true)
             percent.text = "${pocket.progressPercent.coerceAtMost(100)}%"
-            itemView.contentDescription = "${pocket.name}, ${Money.format(pocket.savedSen)} of ${Money.formatWhole(pocket.targetSen)}, ${pocket.progressPercent}% saved"
+            itemView.contentDescription = "${pocket.name}, ${Money.format(pocket.savedSen)} of ${Money.formatWhole(pocket.targetSen)}, ${pocket.progressPercent}% saved. Tap to edit"
+            itemView.setOnClickListener { onEdit(pocket) }
             add.contentDescription = "Add money to ${pocket.name}"
             add.setOnClickListener { onAdd(pocket) }
         }

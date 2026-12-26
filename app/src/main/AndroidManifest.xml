@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Lab 7: live exchange rates are fetched from the internet -->
+    <!-- Labs 7 and 12: live exchange rates are fetched from the internet -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Lab 8: connectivity monitoring, notifications, exact alarms, persisted jobs -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

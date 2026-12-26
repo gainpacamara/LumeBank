@@ -40,15 +40,12 @@ data class Transaction(
     val isCardSpend: Boolean get() = method.startsWith("Visa")
 }
 
-enum class PocketIcon { TRAVEL, SHIELD, LAPTOP }
-
 data class Pocket(
     val id: String,
     val name: String,
     val goal: String,
     val savedSen: Long,
     val targetSen: Long,
-    val icon: PocketIcon,
 ) {
     val progressPercent: Int
         get() = if (targetSen <= 0) 0 else ((savedSen * 100) / targetSen).toInt().coerceIn(0, 100)

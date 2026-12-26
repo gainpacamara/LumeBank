@@ -45,7 +45,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         toggle.setOnClickListener { vm.toggleBalanceHidden() }
 
         // Pockets
-        val pocketAdapter = PocketAdapter(onAdd = sheets::addToPocket)
+        val pocketAdapter = PocketAdapter(
+            onAdd = sheets::addToPocket,
+            onEdit = { PocketSheet.show(requireContext(), vm, it) },
+        )
+        view.findViewById<View>(R.id.btnNewPocket).setOnClickListener { PocketSheet.show(requireContext(), vm) }
+        val noPockets = view.findViewById<View>(R.id.tvNoPockets)
         view.findViewById<RecyclerView>(R.id.rvPockets).apply {
             layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
             adapter = pocketAdapter
@@ -53,6 +58,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val tvPocketsTotal = view.findViewById<TextView>(R.id.tvPocketsTotal)
         vm.pockets.observe(viewLifecycleOwner) { pockets ->
             pocketAdapter.submitList(pockets)
+            noPockets.visibility = if (pockets.isEmpty()) View.VISIBLE else View.GONE
+            tvPocketsTotal.visibility = if (pockets.isEmpty()) View.GONE else View.VISIBLE
             tvPocketsTotal.text = "${Money.format(pockets.sumOf { it.savedSen })} saved"
         }
 

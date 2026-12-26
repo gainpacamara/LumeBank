@@ -248,12 +248,30 @@
                 android:textSize="17sp"
                 android:text="Save Pockets" />
 
-            <TextView
-                android:id="@+id/tvPocketsTotal"
-                style="@style/Blu.Text.Link"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNewPocket"
+                style="@style/Blu.Button.Text"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="-12dp"
+                android:text="New pocket" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvPocketsTotal"
+            style="@style/Blu.Text.Muted"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp" />
+
+        <TextView
+            android:id="@+id/tvNoPockets"
+            style="@style/Blu.Text.Muted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="20dp"
+            android:text="No pockets yet. Create one to start saving for a goal."
+            android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvPockets"

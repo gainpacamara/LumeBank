@@ -1,6 +1,6 @@
 package com.example.notekeeper.data
 
-/** Fixed demo data: contacts, billers, pockets and card defaults. */
+/** Fixed demo data: contacts, billers and card defaults. */
 object MockData {
 
     const val ACCOUNT_NUMBER = "8812 4096 3317"
@@ -21,10 +21,11 @@ object MockData {
     /** Title of a pocket move. The version 2 database upgrade matches old moves by this text. */
     fun pocketMoveTitle(pocketName: String) = "Moved to $pocketName"
 
-    fun pockets() = listOf(
-        Pocket("travel", "Travel Pocket", "Tokyo, March 2027", 0, 800_000, PocketIcon.TRAVEL),
-        Pocket("emergency", "Emergency Fund", "6 months of expenses", 0, 1_000_000, PocketIcon.SHIELD),
-        Pocket("laptop", "New Laptop", "MacBook for work", 0, 450_000, PocketIcon.LAPTOP),
+    /** The three pockets every account had before pockets were stored. Only the database upgrade uses them. */
+    fun legacyPockets() = listOf(
+        Pocket("travel", "Travel Pocket", "Tokyo, March 2027", 0, 800_000),
+        Pocket("emergency", "Emergency Fund", "6 months of expenses", 0, 1_000_000),
+        Pocket("laptop", "New Laptop", "MacBook for work", 0, 450_000),
     )
 
     fun card(holder: String) = CardState(

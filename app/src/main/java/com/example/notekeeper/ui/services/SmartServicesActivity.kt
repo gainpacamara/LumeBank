@@ -18,31 +18,32 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.notekeeper.R
 import com.example.notekeeper.services.BankNotifications
 import com.example.notekeeper.services.BillReminderReceiver
 import com.example.notekeeper.services.StatementSyncJobService
 import com.example.notekeeper.ui.theme.Dates
 import com.example.notekeeper.ui.theme.applySystemBarsPadding
-import kotlinx.coroutines.Dispatchers
+import com.example.notekeeper.viewmodel.RatesUiState
+import com.example.notekeeper.viewmodel.RatesViewModel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.util.Locale
 
 /**
- * Labs 7 & 8 in one screen: coroutine data fetch, connectivity and battery monitoring,
+ * Labs 7, 8 and 12 in one screen: exchange rates from a REST API, connectivity and battery monitoring,
  * an AlarmManager bill reminder, a JobScheduler statement sync and notification permission.
  */
 class SmartServicesActivity : AppCompatActivity() {
 
-    private lateinit var tvResult: TextView
     private lateinit var tvRatesStatus: TextView
     private lateinit var btnFetch: Button
     private lateinit var progressBar: ProgressBar
@@ -53,6 +54,9 @@ class SmartServicesActivity : AppCompatActivity() {
     private lateinit var tvSyncStatus: TextView
     private lateinit var tvNotifStatus: TextView
     private lateinit var btnAllowNotif: Button
+
+    private val ratesViewModel: RatesViewModel by viewModels { RatesViewModel.Factory }
+    private val rateAdapter = RateAdapter()
 
     private val connectivity by lazy { getSystemService(ConnectivityManager::class.java) }
     private var onUnmetered = false
@@ -66,7 +70,6 @@ class SmartServicesActivity : AppCompatActivity() {
         setContentView(R.layout.activity_smart_services)
         findViewById<View>(R.id.servicesRoot).applySystemBarsPadding()
 
-        tvResult = findViewById(R.id.tvResult)
         tvRatesStatus = findViewById(R.id.tvRatesStatus)
         btnFetch = findViewById(R.id.btnFetch)
         progressBar = findViewById(R.id.progressBar)
@@ -79,7 +82,12 @@ class SmartServicesActivity : AppCompatActivity() {
         btnAllowNotif = findViewById(R.id.btnAllowNotif)
 
         findViewById<View>(R.id.btnBack).setOnClickListener { finish() }
-        btnFetch.setOnClickListener { fetchRates() }
+        btnFetch.setOnClickListener { ratesViewModel.refresh() }
+        findViewById<RecyclerView>(R.id.rvRates).apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = rateAdapter
+        }
+        observeRates()
         findViewById<View>(R.id.btnRemind).setOnClickListener { scheduleBillReminder() }
         findViewById<View>(R.id.btnSync).setOnClickListener { scheduleStatementSync() }
         btnAllowNotif.setOnClickListener { requestNotifications() }
@@ -108,52 +116,34 @@ class SmartServicesActivity : AppCompatActivity() {
         connectivity.unregisterNetworkCallback(networkCallback)
     }
 
-    // region Lab 7: coroutines
+    // region Week 12: exchange rates (MVVM)
 
-    /** Fetches MYR exchange rates on the IO dispatcher so the UI thread never blocks. */
-    private fun fetchRates() {
+    /** Redraws the rates card whenever the ViewModel's state changes, while the screen is visible. */
+    private fun observeRates() {
         lifecycleScope.launch {
-            // Main thread: show loading state
-            progressBar.visibility = View.VISIBLE
-            tvRatesStatus.text = "Loading…"
-            btnFetch.isEnabled = false
-
-            // IO thread: network call
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    val connection = URL(RATES_URL).openConnection() as HttpURLConnection
-                    connection.connectTimeout = 8000
-                    connection.readTimeout = 8000
-                    val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    connection.disconnect()
-                    Result.success(parseRates(body))
-                } catch (e: Exception) {
-                    Result.failure(e)
-                }
-            }
-
-            // Back on the main thread: update UI
-            progressBar.visibility = View.GONE
-            btnFetch.isEnabled = true
-            result.onSuccess { (lines, updated) ->
-                tvResult.text = lines
-                tvRatesStatus.text = "Updated $updated · source: open.er-api.com"
-            }.onFailure {
-                tvRatesStatus.text = "Couldn't load rates. Check your connection and try again."
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                ratesViewModel.state.collect(::renderRates)
             }
         }
     }
 
-    /** Converts "1 MYR = x CUR" into "1 CUR = RM y", the way Malaysian banks quote rates. */
-    private fun parseRates(json: String): Pair<String, String> {
-        val root = JSONObject(json)
-        val rates = root.getJSONObject("rates")
-        val lines = listOf("USD" to 1, "SGD" to 1, "EUR" to 1, "GBP" to 1, "JPY" to 100).joinToString("\n") { (code, unit) ->
-            val rm = unit / rates.getDouble(code)
-            String.format(Locale.US, "%-4s %3d = RM %.4f", code, unit, rm)
+    private fun renderRates(state: RatesUiState) {
+        progressBar.isVisible = state is RatesUiState.Loading
+        btnFetch.isEnabled = state !is RatesUiState.Loading
+        when (state) {
+            RatesUiState.Loading -> tvRatesStatus.text = "Loading…"
+            RatesUiState.Empty -> tvRatesStatus.text = "No rates yet. Tap Refresh to load today's rates."
+            is RatesUiState.Success -> {
+                rateAdapter.submitList(state.sheet.rates)
+                val source = if (state.live) "Live" else "Saved on this phone"
+                tvRatesStatus.text = "$source · published ${Dates.full(state.sheet.publishedAt)}"
+            }
+            is RatesUiState.Error -> {
+                rateAdapter.submitList(state.saved?.rates.orEmpty())
+                tvRatesStatus.text = state.message +
+                    state.saved?.let { " Showing rates saved from ${Dates.full(it.publishedAt)}." }.orEmpty()
+            }
         }
-        val updated = root.optString("time_last_update_utc").substringBeforeLast(" ").substringBeforeLast(":").ifEmpty { "just now" }
-        return lines to updated
     }
 
     // endregion
@@ -206,13 +196,8 @@ class SmartServicesActivity : AppCompatActivity() {
         } else {
             "Saving data and battery: rates refresh only when you tap Refresh."
         }
-        if (autoRefresh && !autoFetched) {
-            autoFetched = true
-            fetchRates()
-        }
+        if (autoRefresh) ratesViewModel.refreshOnce()
     }
-
-    private var autoFetched = false
 
     // endregion
 
@@ -260,7 +245,6 @@ class SmartServicesActivity : AppCompatActivity() {
     // endregion
 
     private companion object {
-        const val RATES_URL = "https://open.er-api.com/v6/latest/MYR"
         const val LOW_BATTERY = 20
     }
 }
