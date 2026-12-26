@@ -139,6 +139,10 @@ fun AppCompatActivity.bindSocialButtons() {
 
     buttons.forEach { (button, provider) ->
         button.setOnClickListener {
+            if (provider == SocialProvider.APPLE && !SocialSignIn.APPLE_ENABLED) {
+                showError("Sign in with Apple is coming soon. Use Google, Facebook or your email for now.")
+                return@setOnClickListener
+            }
             setBusy(provider)
             lifecycleScope.launch {
                 try {

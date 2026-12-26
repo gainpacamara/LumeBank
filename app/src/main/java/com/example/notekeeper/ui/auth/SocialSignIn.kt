@@ -158,6 +158,9 @@ class SocialSignIn(private val activity: AppCompatActivity) {
     companion object {
         private const val TAG = "SocialSignIn"
 
+        /** Set to true once the Apple provider is set up in Firebase (needs a paid Apple Developer account). */
+        const val APPLE_ENABLED = false
+
         /** FirebaseApp only exists when the build included google-services.json. */
         fun firebaseAuth(context: Context): FirebaseAuth? =
             if (FirebaseApp.getApps(context).isNotEmpty()) FirebaseAuth.getInstance() else null
